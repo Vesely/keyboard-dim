@@ -149,7 +149,7 @@ func installService() {
     }
     // bootstrap only registers the job; it can still exit right away, e.g. when another instance holds the lock.
     usleep(500_000)
-    guard jobRunning(serviceLabel) == true else { fail("the service is installed but exited right away. See \(logURL.path).") }
+    guard jobRunning(serviceLabel) == true else { fail("the service is installed but exited right away. See \(logURL.path). Once the cause is fixed, it starts at your next login or when you run `keyboard-dim service install` again.") }
     print("keyboard-dim is running and will start at login.")
     print("Log: \(logURL.path)")
 }

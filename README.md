@@ -55,7 +55,7 @@ Logs go to `$(brew --prefix)/var/log/keyboard-dim.log` (Homebrew) or `~/Library/
 
 Every 0.4 seconds it reads the built-in display brightness. When it reaches the very bottom of the range (press the brightness-down key until it can't go lower), it remembers the current keyboard level and fades the backlight to zero. When the screen gets brighter again, it puts the old level back. It doesn't matter whether you lowered the screen or macOS auto-brightness did.
 
-The keyboard is turned off without saving that as your preference, and keyboard auto-brightness stays on. The level from before is stored, so if `keyboard-dim` is killed or crashes while the keyboard is off, it restores the keyboard the next time it starts. Only one instance runs at a time.
+The keyboard is turned off without saving that as your preference, and keyboard auto-brightness stays on. The level from before is stored, so if `keyboard-dim` crashes while the keyboard is off, it restarts and puts the keyboard back. If it is force-quit, the keyboard comes back the next time it starts, at your next login at the latest. Only one instance runs at a time.
 
 ## Is it safe?
 
