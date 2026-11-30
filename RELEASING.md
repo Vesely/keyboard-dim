@@ -16,7 +16,7 @@ The Homebrew formula lives in [`Vesely/homebrew-tap`](https://github.com/Vesely/
 
 ## First release only: create the tap
 
-Create the public repository `Vesely/homebrew-tap` with this file as `Formula/keyboard-dim.rb`, filling in `sha256` from step 3:
+Create the public repository `Vesely/homebrew-tap` with this file as `Formula/keyboard-dim.rb`. Fill in `sha256` by running step 3 with `v0.1.0` in place of `v0.2.0`:
 
 ```ruby
 class KeyboardDim < Formula

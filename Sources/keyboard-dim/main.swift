@@ -38,7 +38,7 @@ func percent(_ level: Float) -> String { "\(Int((level * 100).rounded()))%" }
 func run() -> Never {
     // Two instances would both save and restore the same backlight.
     let lockPath = (NSTemporaryDirectory() as NSString).appendingPathComponent("keyboard-dim.lock")
-    let lock = open(lockPath, O_CREAT | O_RDWR, 0o600)
+    let lock = open(lockPath, O_CREAT | O_RDWR | O_NOFOLLOW, 0o600)
     guard lock >= 0 else { fail("cannot open the lock file \(lockPath).") }
     guard flock(lock, LOCK_EX | LOCK_NB) == 0 else { fail("another keyboard-dim is already running.") }
 
@@ -147,6 +147,9 @@ func installService() {
         try? FileManager.default.removeItem(at: launchAgentURL)
         fail("launchctl could not start the service: \(bootstrap.output.trimmingCharacters(in: .whitespacesAndNewlines))")
     }
+    // bootstrap only registers the job; it can still exit right away, e.g. when another instance holds the lock.
+    usleep(500_000)
+    guard jobRunning(serviceLabel) == true else { fail("the service is installed but exited right away. See \(logURL.path).") }
     print("keyboard-dim is running and will start at login.")
     print("Log: \(logURL.path)")
 }
