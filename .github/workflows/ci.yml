@@ -9,19 +9,11 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: swift build -c release
-      - run: swift test
-      - run: .build/release/keyboard-dim --version
-
-  # Installs on a clean runner. Runners have no keyboard backlight, so the tool
-  # always stops with an "unsupported" error here: these steps check the install
-  # paths and their cleanup, not the dimming itself.
-  install:
-    name: install (${{ matrix.os }})
+  # Tests and installs on a clean runner. Runners have no keyboard backlight, so
+  # the tool always stops with an "unsupported" error here: the install steps
+  # check the install paths and their cleanup, not the dimming itself.
+  test:
+    name: test (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -32,6 +24,8 @@ jobs:
       HOMEBREW_NO_INSTALL_FROM_API: 1
     steps:
       - uses: actions/checkout@v4
+
+      - run: swift test
 
       - name: make install into a temporary prefix
         run: |
