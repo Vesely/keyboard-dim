@@ -16,3 +16,84 @@ jobs:
       - run: swift build -c release
       - run: swift test
       - run: .build/release/keyboard-dim --version
+
+  # Installs on a clean runner. Runners have no keyboard backlight, so the tool
+  # always stops with an "unsupported" error here: these steps check the install
+  # paths and their cleanup, not the dimming itself.
+  install:
+    name: install (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_INSTALL_FROM_API: 1
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: make install into a temporary prefix
+        run: |
+          make
+          make install PREFIX="$RUNNER_TEMP/prefix"
+          "$RUNNER_TEMP/prefix/bin/keyboard-dim" --version
+          make uninstall PREFIX="$RUNNER_TEMP/prefix"
+          test ! -e "$RUNNER_TEMP/prefix/bin/keyboard-dim"
+
+      - name: CLI errors and status
+        run: |
+          bin=.build/release/keyboard-dim
+          grep -q "Usage:" <<<"$($bin --help)"
+          for args in "foo" "run extra" "service"; do
+            if $bin $args; then echo "::error::'keyboard-dim $args' should fail"; exit 1; fi
+          done
+          $bin status
+          if $bin run; then echo "::error::run should fail without a keyboard backlight"; exit 1; fi
+
+      - name: Login service lifecycle
+        run: |
+          launchctl print "gui/$(id -u)" > /dev/null || { echo "::error::no launchd GUI domain on this runner"; exit 1; }
+          bin="$PWD/.build/release/keyboard-dim"
+          plist="$HOME/Library/LaunchAgents/io.github.vesely.keyboard-dim.plist"
+
+          if out=$($bin service install 2>&1); then echo "::error::install should report the exited job"; exit 1; fi
+          echo "$out"
+          grep -q "installed but exited right away" <<<"$out"
+          test -f "$plist"
+
+          status=$($bin status); echo "$status"
+          grep -q "login service loaded but not running" <<<"$status"
+
+          grep -q "login service removed" <<<"$($bin service uninstall)"
+          test ! -e "$plist"
+          if launchctl print "gui/$(id -u)/io.github.vesely.keyboard-dim" > /dev/null 2>&1; then
+            echo "::error::job still loaded after uninstall"; exit 1
+          fi
+          grep -q "No keyboard-dim login service was installed" <<<"$($bin service uninstall)"
+
+      - name: Homebrew formula built from this commit
+        run: |
+          tarball="$RUNNER_TEMP/v0.1.0.tar.gz"
+          git archive --prefix=keyboard-dim-0.1.0/ -o "$tarball" HEAD
+          sha=$(shasum -a 256 "$tarball" | cut -d' ' -f1)
+          brew tap-new --no-git local/ci
+          formula="$(brew --repository local/ci)/Formula/keyboard-dim.rb"
+          awk '/^```ruby/{f=1; next} /^```/{f=0} f' RELEASING.md \
+            | sed -E "s|^  url .*|  url \"file://$tarball\"|; s|^  sha256 .*|  sha256 \"$sha\"|" > "$formula"
+          cat "$formula"
+
+          brew install --build-from-source local/ci/keyboard-dim
+          brew test local/ci/keyboard-dim
+          brew audit --strict --formula local/ci/keyboard-dim
+
+          brew services start local/ci/keyboard-dim
+          sleep 2
+          status=$(keyboard-dim status); echo "$status"
+          grep -q "Homebrew service" <<<"$status"
+          if out=$(keyboard-dim service install 2>&1); then echo "::error::install should be refused next to the Homebrew service"; exit 1; fi
+          grep -q "already running as a Homebrew service" <<<"$out"
+
+          brew services stop local/ci/keyboard-dim
+          grep -q "not running" <<<"$(keyboard-dim status)"
+          brew uninstall local/ci/keyboard-dim
