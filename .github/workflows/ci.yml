@@ -9,9 +9,8 @@ permissions:
   contents: read
 
 jobs:
-  # Tests and installs on a clean runner. Runners have no keyboard backlight, so
-  # the tool always stops with an "unsupported" error here: the install steps
-  # check the install paths and their cleanup, not the dimming itself.
+  # Runners have no keyboard backlight, so these steps check installation and
+  # cleanup, not the dimming itself.
   test:
     name: test (${{ matrix.os }})
     strategy:
@@ -19,11 +18,14 @@ jobs:
       matrix:
         os: [macos-15, macos-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
       HOMEBREW_NO_INSTALL_FROM_API: 1
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - run: swift test
 
@@ -38,12 +40,14 @@ jobs:
       - name: CLI errors and status
         run: |
           bin=.build/release/keyboard-dim
-          grep -q "Usage:" <<<"$($bin --help)"
+          grep -q "Usage:" <<<"$("$bin" --help)"
           for args in "foo" "run extra" "service"; do
-            if $bin $args; then echo "::error::'keyboard-dim $args' should fail"; exit 1; fi
+            if "$bin" $args; then echo "::error::'keyboard-dim $args' should fail"; exit 1; fi
           done
-          $bin status
-          if $bin run; then echo "::error::run should fail without a keyboard backlight"; exit 1; fi
+          "$bin" status
+          if out=$("$bin" run 2>&1); then echo "::error::run should fail without a keyboard backlight"; exit 1; fi
+          echo "$out"
+          grep -q "^keyboard-dim: " <<<"$out"
 
       - name: Login service lifecycle
         run: |
@@ -51,20 +55,20 @@ jobs:
           bin="$PWD/.build/release/keyboard-dim"
           plist="$HOME/Library/LaunchAgents/io.github.vesely.keyboard-dim.plist"
 
-          if out=$($bin service install 2>&1); then echo "::error::install should report the exited job"; exit 1; fi
+          if out=$("$bin" service install 2>&1); then echo "::error::install should report the exited job"; exit 1; fi
           echo "$out"
           grep -q "installed but exited right away" <<<"$out"
           test -f "$plist"
 
-          status=$($bin status); echo "$status"
+          status=$("$bin" status); echo "$status"
           grep -q "login service loaded but not running" <<<"$status"
 
-          grep -q "login service removed" <<<"$($bin service uninstall)"
+          grep -q "login service removed" <<<"$("$bin" service uninstall)"
           test ! -e "$plist"
           if launchctl print "gui/$(id -u)/io.github.vesely.keyboard-dim" > /dev/null 2>&1; then
             echo "::error::job still loaded after uninstall"; exit 1
           fi
-          grep -q "No keyboard-dim login service was installed" <<<"$($bin service uninstall)"
+          grep -q "No keyboard-dim login service was installed" <<<"$("$bin" service uninstall)"
 
       - name: Homebrew formula built from this commit
         run: |
@@ -76,6 +80,7 @@ jobs:
           awk '/^```ruby/{f=1; next} /^```/{f=0} f' RELEASING.md \
             | sed -E "s|^  url .*|  url \"file://$tarball\"|; s|^  sha256 .*|  sha256 \"$sha\"|" > "$formula"
           cat "$formula"
+          grep -q "^class KeyboardDim < Formula" "$formula"
 
           brew install --build-from-source local/ci/keyboard-dim
           brew test local/ci/keyboard-dim
@@ -86,8 +91,15 @@ jobs:
           status=$(keyboard-dim status); echo "$status"
           grep -q "Homebrew service" <<<"$status"
           if out=$(keyboard-dim service install 2>&1); then echo "::error::install should be refused next to the Homebrew service"; exit 1; fi
-          grep -q "already running as a Homebrew service" <<<"$out"
+          grep -q "already set up as a Homebrew service" <<<"$out"
 
           brew services stop local/ci/keyboard-dim
-          grep -q "not running" <<<"$(keyboard-dim status)"
+          # bootout returns before the job is gone.
+          for _ in 1 2 3 4 5; do
+            status=$(keyboard-dim status)
+            grep -qE "^Service: +not running$" <<<"$status" && break
+            sleep 1
+          done
+          echo "$status"
+          grep -qE "^Service: +not running$" <<<"$status"
           brew uninstall local/ci/keyboard-dim

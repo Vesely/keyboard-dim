@@ -116,7 +116,7 @@ var isHomebrewServiceLoaded: Bool { homebrewLabels.contains(where: isLoaded) }
 
 func installService() {
     if isHomebrewServiceLoaded {
-        fail("already running as a Homebrew service. Use `brew services` to manage it.")
+        fail("already set up as a Homebrew service. Use `brew services` to manage it.")
     }
     guard let executable = Bundle.main.executablePath else { fail("cannot find the keyboard-dim binary path.") }
 
@@ -160,7 +160,7 @@ func uninstallService() {
     try? FileManager.default.removeItem(at: launchAgentURL)
     print(wasInstalled ? "keyboard-dim login service removed." : "No keyboard-dim login service was installed.")
     if isHomebrewServiceLoaded {
-        print("The Homebrew service is still running. Stop it with `brew services stop keyboard-dim`.")
+        print("The Homebrew service is still set up. Stop it with `brew services stop keyboard-dim`.")
     }
 }
 
