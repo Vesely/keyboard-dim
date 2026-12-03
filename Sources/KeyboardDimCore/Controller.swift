@@ -14,7 +14,7 @@ public protocol KeyboardBacklight {
 public enum Event: Equatable {
     case dimmed(previous: Float)
     case restored(level: Float)
-    /// The display came back, but the user had already turned the keyboard on again.
+    /// The keyboard was already on, so the saved level was not restored.
     case leftAsIs(current: Float)
 }
 

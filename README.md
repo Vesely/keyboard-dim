@@ -2,7 +2,7 @@
 
 Turn your MacBook screen brightness all the way down and the keyboard backlight turns off with it. Turn the screen back up and the keyboard returns to the level it had before.
 
-macOS links the keyboard backlight to the ambient light sensor, not to the screen, so in a dark room a dimmed screen still sits above a glowing keyboard. `keyboard-dim` is a small background service that fixes that, and does nothing else.
+macOS links the keyboard backlight to the ambient light sensor, not to the screen, so in a dark room a dimmed screen still sits above a glowing keyboard.
 
 ## Install
 
@@ -13,7 +13,7 @@ brew install vesely/tap/keyboard-dim
 brew services start keyboard-dim
 ```
 
-That's it. It starts now and at every login.
+It starts now and at every login.
 
 <details>
 <summary>Without Homebrew (build from source)</summary>
@@ -31,7 +31,7 @@ keyboard-dim service install # starts now and at login
 
 ## Usage
 
-You don't need to do anything after installing. To check what it sees:
+There is nothing to configure. To check what it sees:
 
 ```console
 $ keyboard-dim status
@@ -55,12 +55,12 @@ Logs go to `$(brew --prefix)/var/log/keyboard-dim.log` (Homebrew) or `~/Library/
 
 Every 0.4 seconds it reads the built-in display brightness. When it reaches the very bottom of the range (press the brightness-down key until it can't go lower), it remembers the current keyboard level and fades the backlight to zero. When the screen gets brighter again, it puts the old level back. It doesn't matter whether you lowered the screen or macOS auto-brightness did.
 
-The keyboard is turned off without saving that as your preference, and keyboard auto-brightness stays on. The level from before is stored, so if `keyboard-dim` crashes while the keyboard is off, it restarts and puts the keyboard back. If it is force-quit, the keyboard comes back the next time it starts, at your next login at the latest. Only one instance runs at a time.
+The keyboard is turned off without saving that as your preference, and keyboard auto-brightness stays on. The level from before is stored, so a restarted `keyboard-dim` still restores it. After a crash it restarts right away, after a force-quit at your next login. Only one instance runs at a time.
 
 ## Is it safe?
 
 - No root and no special permissions. It runs as your user.
-- No network access and no analytics. It writes only its log, a lock file and one stored value (the keyboard level from before dimming).
+- No network requests and no analytics. It writes only its log, a lock file, one stored value (the keyboard level from before dimming) and, with `service install`, its LaunchAgent file.
 - About 10 MB of memory and ~0.1% CPU.
 - The whole tool is about 400 lines of Swift in [`Sources/`](Sources).
 
@@ -70,7 +70,7 @@ macOS has no public API for screen brightness or the keyboard backlight, so `key
 
 - MacBooks with a backlit built-in keyboard, macOS 13 or later.
 - Tested on a MacBook Pro with Apple M5, macOS 27.2.
-- Only the built-in display counts. External monitors are ignored, and nothing happens while the lid is closed.
+- Only the built-in display counts. External monitors are ignored.
 
 Tried it on another Mac? Please [open an issue](https://github.com/Vesely/keyboard-dim/issues) with your model and macOS version, whether it worked or not.
 
