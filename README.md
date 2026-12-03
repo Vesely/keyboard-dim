@@ -15,6 +15,15 @@ brew services start keyboard-dim
 
 It starts now and at every login.
 
+Or paste this into Claude Code, Codex or another coding agent:
+
+```text
+Install keyboard-dim on this Mac: https://github.com/Vesely/keyboard-dim
+If `brew` is available, run `brew install vesely/tap/keyboard-dim` and `brew services start keyboard-dim`.
+If not, ask me whether to install Homebrew first or build from source as the README describes.
+Finish with `keyboard-dim status` and check that the Service line says running.
+```
+
 <details>
 <summary>Without Homebrew (build from source)</summary>
 
