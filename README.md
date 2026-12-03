@@ -61,7 +61,7 @@ The keyboard is turned off without saving that as your preference, and keyboard 
 
 - No root and no special permissions. It runs as your user.
 - No network requests and no analytics. It writes only its log, a lock file, one stored value (the keyboard level from before dimming) and, with `service install`, its LaunchAgent file.
-- About 10 MB of memory and ~0.1% CPU.
+- About 3 MB of memory and under 0.1% CPU.
 - The whole tool is about 400 lines of Swift in [`Sources/`](Sources).
 
 macOS has no public API for screen brightness or the keyboard backlight, so `keyboard-dim` uses two private system frameworks: `DisplayServices` and `CoreBrightness`. [Lunar](https://github.com/alin23/Lunar) uses both of them too, and [MonitorControl](https://github.com/MonitorControl/MonitorControl) uses `DisplayServices`. A future macOS update could change them. `keyboard-dim` checks that every function it calls exists and exits with an error if one is missing.

@@ -15,7 +15,11 @@ public final class DefaultsLevelStore: LevelStore {
     }
 
     public var savedLevel: Float? {
-        get { (defaults.object(forKey: Self.key) as? NSNumber)?.floatValue }
+        // Any process running as the user can write here, so only a real level counts.
+        get {
+            guard let level = (defaults.object(forKey: Self.key) as? NSNumber)?.floatValue, (0...1).contains(level) else { return nil }
+            return level
+        }
         set { defaults.set(newValue, forKey: Self.key) }
     }
 }

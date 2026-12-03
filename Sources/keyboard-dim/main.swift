@@ -119,6 +119,18 @@ func installService() {
         fail("already set up as a Homebrew service. Use `brew services` to manage it.")
     }
     guard let executable = Bundle.main.executablePath else { fail("cannot find the keyboard-dim binary path.") }
+    // launchd runs this binary at every login, so other users must not be able to replace it:
+    // neither the file nor any directory above it may be writable by others (unless sticky, like /tmp).
+    var url = URL(fileURLWithPath: executable).resolvingSymlinksInPath()
+    while true {
+        var info = stat()
+        guard stat(url.path, &info) == 0 else { fail("cannot check \(url.path).") }
+        if info.st_mode & S_IWOTH != 0 && info.st_mode & S_ISVTX == 0 {
+            fail("\(url.path) is writable by other users. Install keyboard-dim first, e.g. with `sudo make install`.")
+        }
+        if url.path == "/" { break }
+        url.deleteLastPathComponent()
+    }
 
     let plist: [String: Any] = [
         "Label": serviceLabel,
@@ -131,7 +143,7 @@ func installService() {
     do {
         try FileManager.default.createDirectory(at: launchAgentURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         let data = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
-        try data.write(to: launchAgentURL)
+        try data.write(to: launchAgentURL, options: .atomic)
     } catch {
         fail("cannot write \(launchAgentURL.path): \(error.localizedDescription)")
     }

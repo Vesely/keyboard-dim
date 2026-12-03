@@ -5,6 +5,7 @@ BIN = .build/release/keyboard-dim
 
 build:
 	swift build -c release --disable-sandbox
+	strip -x "$(BIN)"
 
 install:
 	@test -x "$(BIN)" || { echo "Run make first."; exit 1; }

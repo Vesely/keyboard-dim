@@ -103,4 +103,16 @@ final class ControllerTests: XCTestCase {
         XCTAssertNil(controller.tick())
         XCTAssertEqual(store.savedLevel, 0.4)
     }
+
+    func testDefaultsStoreIgnoresInvalidLevel() {
+        let domain = "keyboard-dim.tests.\(UUID().uuidString)"
+        defer { UserDefaults.standard.removePersistentDomain(forName: domain) }
+        let store = DefaultsLevelStore(domain: domain)
+        store.savedLevel = 0.4
+        XCTAssertEqual(store.savedLevel, 0.4)
+        for invalid in [Float.nan, -1, 2] {
+            UserDefaults(suiteName: domain)!.set(invalid, forKey: "savedKeyboardLevel")
+            XCTAssertNil(store.savedLevel)
+        }
+    }
 }

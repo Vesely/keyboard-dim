@@ -31,6 +31,7 @@ class KeyboardDim < Formula
 
   def install
     system "swift", "build", "--disable-sandbox", "-c", "release"
+    system "strip", "-x", ".build/release/keyboard-dim"
     bin.install ".build/release/keyboard-dim"
   end
 
