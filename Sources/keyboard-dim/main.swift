@@ -1,7 +1,7 @@
 import Foundation
 import KeyboardDimCore
 
-let version = "0.1.0"
+let version = "0.1.1"
 let serviceLabel = "io.github.vesely.keyboard-dim"
 // Current Homebrew names services sh.brew.<formula>, older versions homebrew.mxcl.<formula>.
 let homebrewLabels = ["sh.brew.keyboard-dim", "homebrew.mxcl.keyboard-dim"]
