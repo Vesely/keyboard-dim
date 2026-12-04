@@ -15,10 +15,16 @@ brew services start keyboard-dim
 
 It starts now and at every login.
 
+Or ask a coding agent such as Claude Code or Codex:
+
+```text
+Install keyboard-dim on this Mac by following the Install section of https://github.com/Vesely/keyboard-dim
+```
+
 <details>
 <summary>Without Homebrew (build from source)</summary>
 
-Needs the Xcode Command Line Tools (`xcode-select --install`).
+Needs the Xcode Command Line Tools. If they are missing, run `xcode-select --install` and let the installer finish first.
 
 ```sh
 git clone https://github.com/Vesely/keyboard-dim.git
