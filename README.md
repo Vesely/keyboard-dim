@@ -24,7 +24,7 @@ Install keyboard-dim on this Mac by following the Install section of https://git
 <details>
 <summary>Without Homebrew (build from source)</summary>
 
-Needs the Xcode Command Line Tools (`xcode-select --install`).
+Needs the Xcode Command Line Tools. If they are missing, run `xcode-select --install` and let the installer finish first.
 
 ```sh
 git clone https://github.com/Vesely/keyboard-dim.git
