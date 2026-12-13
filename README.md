@@ -4,6 +4,8 @@ Turn your MacBook screen brightness all the way down and the keyboard backlight 
 
 macOS links the keyboard backlight to the ambient light sensor, not to the screen, so in a dark room a dimmed screen still sits above a glowing keyboard.
 
+https://github.com/user-attachments/assets/f48618aa-608c-4ed4-ab4a-c20badbeb2d9
+
 ## Install
 
 With [Homebrew](https://brew.sh):
